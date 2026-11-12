@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Evaluación 5S</title>
+  <meta name="description" content="Formulario de evaluación 5S por tienda y área.">
+  <meta name="theme-color" content="#d2132c">
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <link rel="stylesheet" href="css/fonts.css">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <div class="contenedor">
+    <nav class="nav">
+      <span class="marca"><b id="marca">Programa 5S</b> Evaluación de tiendas</span>
+      <div class="segmentado">
+        <a class="activo" href="index.html">Evaluación</a>
+        <a href="dashboard.html">Dashboard</a>
+      </div>
+    </nav>
+
+    <header class="hero">
+      <div>
+        <h1>Nueva evaluación 5S</h1>
+        <p class="resumen" id="resumen">Califique cada pregunta de <b>0 a 4</b>, agregue fotos de evidencia y observaciones en cada S. El puntaje se calcula mientras avanza.</p>
+        <div class="estado">
+          <span class="punto" id="red">En línea</span>
+          <button class="btn no-print" id="btnSync" title="Enviar evaluaciones guardadas sin conexión">Pendientes de envío <span class="contador cero" id="pendientes">0</span></button>
+          <button class="btn no-print" id="btnLimpiar">Limpiar formulario</button>
+        </div>
+      </div>
+      <div class="anillo" id="anillo"><div><div><strong id="global">--</strong><small>Global</small></div></div></div>
+    </header>
+
+    <div class="aviso" id="avisoDemo" hidden>
+      Aún no está conectado a Google Sheets: las evaluaciones se guardan solo en este dispositivo. Configure la URL en <b>js/config.js</b> para consolidar las de todos los evaluadores.
+    </div>
+
+    <section class="panel">
+      <div class="panel-cab"><h2>Datos de la evaluación</h2><p>Todos los campos son obligatorios</p></div>
+      <div class="campos">
+        <label class="campo"><span class="etiqueta">Tienda</span><input id="tienda" list="listaTiendas" placeholder="Escriba o elija la tienda" autocomplete="off"><datalist id="listaTiendas"></datalist></label>
+        <label class="campo"><span class="etiqueta">Área</span><select id="area"></select></label>
+        <label class="campo"><span class="etiqueta">Evaluador</span><input id="auditor" placeholder="Nombre de quien evalúa" autocomplete="name"></label>
+        <label class="campo"><span class="etiqueta">Fecha</span><input id="fecha" type="date"></label>
+      </div>
+    </section>
+
+    <div class="pasos" id="pasos"></div>
+
+    <div id="pilares"></div>
+
+    <section class="panel">
+      <div class="panel-cab"><h2>Observaciones generales</h2><p>Compromisos, responsables y fechas</p></div>
+      <textarea id="obsGeneral" placeholder="Ejemplo: retirar cajas vacías de la bodega general antes del viernes (responsable: líder de bodega)"></textarea>
+    </section>
+  </div>
+
+  <div class="barra-accion">
+    <div class="in">
+      <div class="prog">
+        <span><b id="respondidas">0</b> de <b id="totalPreg">0</b> preguntas calificadas</span>
+        <div class="barra"><i id="barraProg"></i></div>
+      </div>
+      <span class="chip grande nv-nd ocultar-movil" id="globalBarra">--</span>
+      <button class="btn ocultar-movil" id="btnPdf">Descargar PDF</button>
+      <button class="btn primario grande" id="btnEnviar">Guardar evaluación</button>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script src="js/config.js"></script>
+  <script src="js/common.js"></script>
+  <script src="js/form.js"></script>
+</body>
+</html>

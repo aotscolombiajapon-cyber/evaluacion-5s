@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Dashboard 5S</title>
+  <meta name="description" content="Resultados consolidados de las evaluaciones 5S por tienda y área.">
+  <meta name="theme-color" content="#d2132c">
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="icons/icon-192.png">
+  <link rel="stylesheet" href="css/fonts.css">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <div class="contenedor" style="padding-bottom:40px">
+    <nav class="nav">
+      <span class="marca"><b id="marca">Programa 5S</b> Evaluación de tiendas</span>
+      <div class="segmentado">
+        <a href="index.html">Evaluación</a>
+        <a class="activo" href="dashboard.html">Dashboard</a>
+      </div>
+    </nav>
+
+    <header class="hero">
+      <div>
+        <h1>Dashboard de resultados 5S</h1>
+        <p class="resumen" id="resumen">Cargando información...</p>
+        <div class="estado no-print">
+          <span id="actualizado"></span>
+          <button class="btn" id="btnRecargar">Actualizar ahora</button>
+          <button class="btn" id="btnExcel">Exportar Excel</button>
+          <button class="btn" id="btnPdf">Descargar PDF</button>
+        </div>
+      </div>
+      <div class="anillo" id="anillo"><div><div><strong id="global">--</strong><small>Promedio</small></div></div></div>
+    </header>
+
+    <div class="aviso" id="avisoDemo" hidden>
+      Aún no está conectado a Google Sheets: solo se muestran las evaluaciones guardadas en este dispositivo. Configure la URL de Google Apps Script en <b>js/config.js</b> para ver las de todos los evaluadores.
+    </div>
+
+    <div class="filtros no-print">
+      <label class="campo"><span class="etiqueta">Tienda</span><select id="fTienda"></select></label>
+      <label class="campo"><span class="etiqueta">Área</span><select id="fArea"></select></label>
+      <label class="campo"><span class="etiqueta">Desde</span><input type="date" id="fDesde"></label>
+      <label class="campo"><span class="etiqueta">Hasta</span><input type="date" id="fHasta"></label>
+      <button class="btn" id="btnReset">Restablecer</button>
+    </div>
+
+    <div class="kpis" id="kpis"></div>
+
+    <section class="panel">
+      <div class="panel-cab">
+        <h3>Resultado por pilar</h3>
+        <p>Promedio del período y las tiendas con menor puntaje en cada S. La marca vertical es la meta.</p>
+      </div>
+      <div class="pilares-res" id="pilaresRes"></div>
+    </section>
+
+    <div class="dos-col">
+      <section class="panel">
+        <div class="panel-cab">
+          <h3>Evolución mensual</h3>
+          <div class="segmentado no-print" id="segLineas">
+            <button data-v="Tienda" class="activo">Tienda</button>
+            <button data-v="Área">Área</button>
+            <button data-v="S">Pilar</button>
+            <button data-v="General">General</button>
+          </div>
+        </div>
+        <div class="grafico"><canvas id="grafLineas" aria-label="Evolución mensual del puntaje 5S"></canvas></div>
+      </section>
+      <section class="panel">
+        <div class="panel-cab"><h3>Promedio por área</h3><p>Clic en una barra para filtrar</p></div>
+        <div class="grafico"><canvas id="grafAreas" aria-label="Promedio del puntaje 5S por área"></canvas></div>
+      </section>
+    </div>
+
+    <section class="panel">
+      <div class="panel-cab">
+        <h3>Ranking</h3>
+        <div style="display:flex;gap:16px;align-items:center;flex-wrap:wrap">
+          <div class="leyenda-sem" id="leyenda"></div>
+          <div class="segmentado no-print" id="segRanking">
+            <button data-v="tienda" class="activo">Por tienda</button>
+            <button data-v="tiendaArea">Por tienda y área</button>
+          </div>
+        </div>
+      </div>
+      <p style="margin:-4px 0 12px;font-size:13px;color:var(--muted)">Se toma la evaluación más reciente de cada tienda y área dentro del período filtrado.</p>
+      <div class="tabla-scroll"><table id="tRanking"></table></div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-cab"><h3>Registro de evaluaciones</h3><p>Más recientes primero</p></div>
+      <div class="tabla-scroll"><table id="tDetalle"></table></div>
+      <div class="ver-mas no-print" id="verMas" hidden><button class="btn">Ver más</button></div>
+    </section>
+  </div>
+
+  <div class="toast" id="toast" style="bottom:24px"></div>
+
+  <script src="js/vendor/chart.umd.js"></script>
+  <script src="js/vendor/xlsx.full.min.js"></script>
+  <script src="js/config.js"></script>
+  <script src="js/common.js"></script>
+  <script src="js/dashboard.js"></script>
+</body>
+</html>
