@@ -206,6 +206,7 @@
     await cargarTiendas();
     limpiar();
     if (res.pendientes === 0) aviso(modoDemo() ? "Evaluación guardada en este dispositivo." : "Evaluación enviada y consolidada.");
+    else if (navigator.onLine) aviso("No se pudo enviar al servidor. La evaluación quedó guardada; pulse Pendientes de envío para reintentar.");
     else aviso("Sin conexión: la evaluación quedó guardada y se enviará automáticamente.");
   }
 

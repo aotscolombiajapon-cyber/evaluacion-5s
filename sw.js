@@ -1,5 +1,5 @@
 /* Service worker: permite abrir y llenar el formulario sin internet */
-const CACHE = "app5s-v2";
+const CACHE = "app5s-v3";
 const ARCHIVOS = [
   "./", "index.html", "dashboard.html", "css/styles.css", "css/fonts.css",
   "fonts/figtree-latin-400-normal.woff2", "fonts/figtree-latin-500-normal.woff2",

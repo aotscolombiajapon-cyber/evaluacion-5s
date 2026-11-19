@@ -4,9 +4,9 @@
    ========================================================= */
 window.APP_CONFIG = {
   // 1) Pegue aquí la URL de la aplicación web de Google Apps Script
-  //    (termina en /exec). Si se deja vacío, el aplicativo funciona en
-  //    MODO DEMO: guarda en este dispositivo y el dashboard muestra datos de ejemplo.
-  API_URL: "https://docs.google.com/spreadsheets/d/1bqzkp0a4Hjj1_9fEew19PjTW0N8C3jHejTox3JKrYQU/edit?gid=0#gid=0",
+  //    (termina en /exec). No es el enlace de la hoja de cálculo.
+  //    Si se deja vacío, las evaluaciones se guardan solo en el dispositivo.
+  API_URL: "https://script.google.com/macros/s/AKfycby1sPu4FgCvLXL9hgCtfDqRjEgd0saZ68RX6DGidIY13sUV0sTgqLL6Prkj0XlOnwU0Mg/exec",
 
   // 2) Nombre que aparece en el encabezado
   NOMBRE_PROGRAMA: "Programa 5S",
