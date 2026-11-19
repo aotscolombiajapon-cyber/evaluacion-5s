@@ -6,7 +6,7 @@ window.APP_CONFIG = {
   // 1) Pegue aquí la URL de la aplicación web de Google Apps Script
   //    (termina en /exec). Si se deja vacío, el aplicativo funciona en
   //    MODO DEMO: guarda en este dispositivo y el dashboard muestra datos de ejemplo.
-  API_URL: "",
+  API_URL: "https://docs.google.com/spreadsheets/d/1bqzkp0a4Hjj1_9fEew19PjTW0N8C3jHejTox3JKrYQU/edit?gid=0#gid=0",
 
   // 2) Nombre que aparece en el encabezado
   NOMBRE_PROGRAMA: "Programa 5S",
