@@ -84,7 +84,11 @@
       headers: { "Content-Type": "text/plain;charset=utf-8" },
       body: JSON.stringify({ action: "guardar", evaluacion: ev })
     });
-    const j = await r.json();
+    if (!r.ok) throw new Error("El servidor respondió con error " + r.status);
+    const texto = await r.text();
+    let j;
+    try { j = JSON.parse(texto); }
+    catch (e) { throw new Error("El servidor no respondió como se esperaba. Revise la URL de Apps Script en config.js"); }
     if (!j.ok) throw new Error(j.error || "Error del servidor");
     return j;
   }
@@ -93,15 +97,22 @@
   async function sincronizar() {
     if (sincronizando) return { enviados: 0, pendientes: await cola.contar() };
     sincronizando = true;
-    let enviados = 0;
+    let enviados = 0, error = null;
     try {
-      if (!navigator.onLine && !modoDemo()) return { enviados, pendientes: await cola.contar() };
+      if (!navigator.onLine && !modoDemo()) return { enviados, pendientes: await cola.contar(), error: "Sin conexión" };
+      // Un envío que falla no bloquea a los demás: se intenta cada evaluación por separado
       for (const ev of await cola.todos()) {
         try { await enviar(ev); await cola.quitar(ev.id); enviados++; }
-        catch (e) { console.warn("No se pudo enviar", ev.id, e); break; }
+        catch (e) {
+          error = (e && e.message) || String(e);
+          if (/Failed to fetch|Load failed|NetworkError/i.test(error)) error = "No hubo respuesta del servidor (conexión débil o fotos muy pesadas). Se reintentará.";
+          console.warn("No se pudo enviar", ev.id, e);
+          try { await cola.agregar(Object.assign({}, ev, { error, intentos: (ev.intentos || 0) + 1, ultimoIntento: new Date().toISOString() })); } catch (x) {}
+        }
       }
     } finally { sincronizando = false; }
-    return { enviados, pendientes: await cola.contar() };
+    if (error) localStorage.setItem("app5s_ultimo_error", error); else localStorage.removeItem("app5s_ultimo_error");
+    return { enviados, pendientes: await cola.contar(), error };
   }
 
   // Tiendas ya registradas (del Sheets y de este dispositivo) para sugerirlas

@@ -104,12 +104,12 @@
       const img = new Image();
       const url = URL.createObjectURL(archivo);
       img.onload = () => {
-        const max = 1280, k = Math.min(1, max / Math.max(img.width, img.height));
+        const max = 1024, k = Math.min(1, max / Math.max(img.width, img.height));
         const c = document.createElement("canvas");
         c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
         c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
         URL.revokeObjectURL(url);
-        ok(c.toDataURL("image/jpeg", 0.7));
+        ok(c.toDataURL("image/jpeg", 0.65));
       };
       img.onerror = err;
       img.src = url;
@@ -206,7 +206,7 @@
     await cargarTiendas();
     limpiar();
     if (res.pendientes === 0) aviso(modoDemo() ? "Evaluación guardada en este dispositivo." : "Evaluación enviada y consolidada.");
-    else if (navigator.onLine) aviso("No se pudo enviar al servidor. La evaluación quedó guardada; pulse Pendientes de envío para reintentar.");
+    else if (navigator.onLine) aviso("La evaluación quedó guardada en el celular, pero no se pudo enviar: " + (res.error || "error desconocido") + ". Se reintentará sola.");
     else aviso("Sin conexión: la evaluación quedó guardada y se enviará automáticamente.");
   }
 
@@ -230,7 +230,7 @@
   let tAviso;
   function aviso(txt) {
     const t = $("toast"); t.textContent = txt; t.classList.add("ver");
-    clearTimeout(tAviso); tAviso = setTimeout(() => t.classList.remove("ver"), 3800);
+    clearTimeout(tAviso); tAviso = setTimeout(() => t.classList.remove("ver"), Math.max(3800, txt.length * 70));
   }
 
   /* ---------- Inicio ---------- */
@@ -251,13 +251,17 @@
     $("btnLimpiar").addEventListener("click", () => { if (confirm("¿Borrar todo lo diligenciado en este formulario?")) limpiar(); });
     $("btnSync").addEventListener("click", async () => {
       const r = await sincronizar(); await actualizarPendientes();
-      aviso(r.enviados ? `Se enviaron ${r.enviados} evaluación(es).` : (r.pendientes ? "Aún no hay conexión con el servidor." : "No hay evaluaciones pendientes."));
+      if (r.pendientes) aviso(`${r.enviados ? `Se enviaron ${r.enviados}. ` : ""}Quedan ${r.pendientes} sin enviar. Motivo: ${r.error || "desconocido"}`);
+      else aviso(r.enviados ? `Se enviaron ${r.enviados} evaluación(es).` : "No hay evaluaciones pendientes.");
     });
     window.addEventListener("online", async () => { estadoRed(); const r = await sincronizar(); await actualizarPendientes(); if (r.enviados) aviso(`Se enviaron ${r.enviados} evaluación(es) pendientes.`); });
     window.addEventListener("offline", estadoRed);
     estadoRed();
     await sincronizar();
     actualizarPendientes();
+    setInterval(async () => {
+      if (navigator.onLine && (await cola.contar())) { const r = await sincronizar(); await actualizarPendientes(); if (r.enviados) aviso(`Se enviaron ${r.enviados} evaluación(es) pendientes.`); }
+    }, 2 * 60 * 1000);
   }
   iniciar();
 })();
