@@ -1,5 +1,5 @@
 /* Service worker: permite abrir y llenar el formulario sin internet */
-const CACHE = "app5s-v5";
+const CACHE = "app5s-v7";
 const ARCHIVOS = [
   "./", "index.html", "dashboard.html", "css/styles.css", "css/fonts.css",
   "fonts/figtree-latin-400-normal.woff2", "fonts/figtree-latin-500-normal.woff2",
@@ -23,7 +23,7 @@ self.addEventListener("fetch", e => {
   if (url.hostname.includes("script.google")) return;
   // Red primero (para tener siempre la última versión), caché si no hay conexión
   e.respondWith(
-    fetch(req).then(res => {
+    fetch(req, { cache: "no-cache" }).then(res => {
       if (res.ok || res.type === "opaque") { const copia = res.clone(); caches.open(CACHE).then(c => c.put(req, copia)); }
       return res;
     }).catch(() => caches.match(req, { ignoreSearch: true }))
