@@ -21,6 +21,7 @@ function doGet(e) {
   try {
     if (accion === "tiendas") return json_({ ok: true, tiendas: leerTiendas_() });
     if (accion === "datos") return json_({ ok: true, datos: leerEvaluaciones_() });
+    if (accion === "foto") return json_(leerFoto_(e.parameter.id));
     return json_({ ok: false, error: "Acción no reconocida" });
   } catch (err) {
     return json_({ ok: false, error: String(err) });
@@ -122,7 +123,6 @@ function leerEvaluaciones_() {
     var o = {};
     for (var i = 0; i < enc.length; i++) {
       var h = String(enc[i]);
-      if (/^Fotos /.test(h)) continue;   // las fotos no se envían al dashboard
       var x = v[r][i];
       if (x instanceof Date) x = Utilities.formatDate(x, tz, h === "Fecha" ? "yyyy-MM-dd" : "yyyy-MM-dd'T'HH:mm:ss");
       o[h] = x;
@@ -130,6 +130,23 @@ function leerEvaluaciones_() {
     salida.push(o);
   }
   return salida;
+}
+
+/** Devuelve una foto de evidencia (solo si está dentro de la carpeta "Evidencias 5S") */
+function leerFoto_(id) {
+  if (!id) return { ok: false, error: "Falta el id" };
+  var archivo = DriveApp.getFileById(id);
+  var raiz = carpetaFotos_().getId(), permitido = false;
+  var padres = archivo.getParents();
+  while (padres.hasNext() && !permitido) {
+    var p = padres.next();
+    if (p.getId() === raiz) { permitido = true; break; }
+    var abuelos = p.getParents();
+    while (abuelos.hasNext()) { if (abuelos.next().getId() === raiz) { permitido = true; break; } }
+  }
+  if (!permitido) return { ok: false, error: "Archivo no autorizado" };
+  var blob = archivo.getBlob();
+  return { ok: true, mime: blob.getContentType(), data: Utilities.base64Encode(blob.getBytes()) };
 }
 
 /** Tiendas que ya tienen evaluaciones registradas (sin repetir) */

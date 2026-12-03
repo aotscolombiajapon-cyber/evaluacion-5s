@@ -92,11 +92,33 @@
     </section>
 
     <section class="panel">
-      <div class="panel-cab"><h3>Registro de evaluaciones</h3><p>Más recientes primero</p></div>
+      <div class="panel-cab"><h3>Registro de evaluaciones</h3><p>Toque una fila para ver el detalle con fotos</p></div>
       <div class="tabla-scroll"><table id="tDetalle"></table></div>
       <div class="ver-mas no-print" id="verMas" hidden><button class="btn">Ver más</button></div>
     </section>
   </div>
+
+  <div class="modal" id="modal" hidden>
+    <div class="modal-fondo" data-cerrar></div>
+    <article class="modal-caja" role="dialog" aria-modal="true" aria-labelledby="detTitulo">
+      <header class="modal-cab">
+        <div>
+          <span class="marca">Detalle de evaluación</span>
+          <h2 id="detTitulo">--</h2>
+          <p id="detMeta"></p>
+        </div>
+        <div class="modal-acciones no-print">
+          <button class="btn" id="detAnterior" title="Evaluación anterior">‹</button>
+          <button class="btn" id="detSiguiente" title="Evaluación siguiente">›</button>
+          <button class="btn" id="detPdf">Descargar PDF</button>
+          <button class="btn primario" data-cerrar>Cerrar</button>
+        </div>
+      </header>
+      <div id="detCuerpo"></div>
+    </article>
+  </div>
+
+  <div class="lightbox" id="lightbox" hidden><img alt="Evidencia ampliada"><button class="btn" data-cerrar-lb>Cerrar</button></div>
 
   <div class="toast" id="toast" style="bottom:24px"></div>
 

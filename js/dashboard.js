@@ -186,17 +186,114 @@
         `<tr><td colspan="11" class="vacio">No hay evaluaciones en el período seleccionado.</td></tr>`}</tbody>`;
   }
   let limiteDetalle = 15;
+  let listaDetalle = [];
   function pintarDetalle(rows) {
     const todos = rows.slice().sort((a, b) => b.Fecha.localeCompare(a.Fecha) || String(b["Fecha registro"] || "").localeCompare(String(a["Fecha registro"] || "")));
+    listaDetalle = todos;
     const ord = todos.slice(0, limiteDetalle);
     $("verMas").hidden = todos.length <= limiteDetalle;
     $("verMas").querySelector("button").textContent = `Ver más (${todos.length - ord.length} restantes)`;
     $("tDetalle").innerHTML = `
       <thead><tr><th>Fecha</th><th>Tienda</th><th>Área</th><th>Evaluador</th>
-        ${CFG.PILARES.map(p => `<th class="num">${CORTO_S[p.id]}</th>`).join("")}<th class="num">Global</th></tr></thead>
-      <tbody>${ord.map(r => `<tr><td>${r.Fecha}</td><td class="nombre">${esc(r.Tienda)}</td><td>${esc(r["Área"])}</td><td>${esc(r.Auditor)}</td>
-        ${CFG.PILARES.map(p => celda(r["% " + p.id])).join("")}${celda(r["% Global"])}</tr>`).join("") ||
-        `<tr><td colspan="10" class="vacio">Sin evaluaciones registradas.</td></tr>`}</tbody>`;
+        ${CFG.PILARES.map(p => `<th class="num">${CORTO_S[p.id]}</th>`).join("")}<th class="num">Global</th><th class="num">Fotos</th><th></th></tr></thead>
+      <tbody>${ord.map(r => `<tr data-id="${esc(r.ID)}" tabindex="0"><td>${r.Fecha}</td><td class="nombre">${esc(r.Tienda)}</td><td>${esc(r["Área"])}</td><td>${esc(r.Auditor)}</td>
+        ${CFG.PILARES.map(p => celda(r["% " + p.id])).join("")}${celda(r["% Global"])}<td class="num">${totalFotos(r) || "--"}</td><td class="ver no-print">Ver detalle ›</td></tr>`).join("") ||
+        `<tr><td colspan="12" class="vacio">Sin evaluaciones registradas.</td></tr>`}</tbody>`;
+  }
+
+  /* ---------- Detalle de una evaluación ---------- */
+  // Extrae los id de Drive de la columna "Fotos Sx" (enlaces separados por salto de línea)
+  function idsFotos(r, sid) {
+    return String(r["Fotos " + sid] || "").split(/\s+/).map(u => {
+      const m = u.match(/\/d\/([\w-]{10,})/) || u.match(/[?&]id=([\w-]{10,})/);
+      return m ? m[1] : null;
+    }).filter(Boolean);
+  }
+  function totalFotos(r) { return CFG.PILARES.reduce((n, p) => n + idsFotos(r, p.id).length, 0); }
+  const nivelNota = v => v === null || v === undefined || v === "" ? "nd" : nivel(Number(v) / window.App5S.MAX * 100);
+
+  let actual = -1;
+  function abrirDetalle(id) {
+    actual = listaDetalle.findIndex(r => String(r.ID) === String(id));
+    if (actual < 0) return;
+    pintarModal(listaDetalle[actual]);
+    $("modal").hidden = false;
+    document.body.classList.add("con-modal");
+    $("modal").scrollTop = 0;
+  }
+  function cerrarDetalle() { $("modal").hidden = true; document.body.classList.remove("con-modal"); }
+  function moverDetalle(paso) {
+    const i = actual + paso;
+    if (i < 0 || i >= listaDetalle.length) return;
+    actual = i; pintarModal(listaDetalle[i]); $("modal").scrollTop = 0;
+  }
+
+  function pintarModal(r) {
+    $("detTitulo").textContent = `${r.Tienda} · ${r["Área"]}`;
+    const [y, m, d] = r.Fecha.split("-");
+    $("detMeta").textContent = `${Number(d)} de ${MESES[Number(m) - 1]} de ${y} · Evaluador: ${r.Auditor || "--"}`;
+    $("detAnterior").disabled = actual <= 0;
+    $("detSiguiente").disabled = actual >= listaDetalle.length - 1;
+
+    const resumen = `<div class="det-resumen">
+      ${CFG.PILARES.map(p => `<div class="kpi"><div class="t">${p.nombre}</div><div class="v">${chip(r["% " + p.id])}</div></div>`).join("")}
+      <div class="kpi"><div class="t">Global</div><div class="v">${chip(r["% Global"])}</div></div>
+    </div>`;
+
+    const pilares = CFG.PILARES.map(p => {
+      const ids = idsFotos(r, p.id), obs = String(r["Obs " + p.id] || "").trim();
+      return `<section class="det-s">
+        <div class="det-s-cab">
+          <div class="pilar-num">${CORTO_S[p.id]}</div>
+          <h3>${esc(p.nombre.replace(/^\d+S\s*/, ""))}<small>${esc(p.lema)}</small></h3>
+          ${chip(r["% " + p.id])}
+        </div>
+        ${p.preguntas.map(q => {
+          const v = r[q.id];
+          return `<div class="det-preg"><span>${esc(q.texto)}</span><span class="nota nv-${nivelNota(v)}">${v === "" || v === undefined || v === null ? "--" : v}</span></div>`;
+        }).join("")}
+        <div class="det-extra">
+          <div><h4>Observaciones</h4><p class="det-obs${obs ? "" : " vacia"}">${obs ? esc(obs) : "Sin observaciones"}</p></div>
+          <div><h4>Evidencias fotográficas (${ids.length})</h4>
+            ${ids.length ? `<div class="det-fotos">${ids.map(id => `<button class="det-foto" data-foto="${id}"><span>Cargando…</span></button>`).join("")}</div>`
+                         : '<p class="det-obs vacia">Sin fotos</p>'}
+          </div>
+        </div>
+      </section>`;
+    }).join("");
+
+    const general = String(r["Observaciones generales"] || "").trim();
+    $("detCuerpo").innerHTML = resumen + pilares + `<section class="det-s"><div class="det-s-cab"><h3>Observaciones generales</h3></div>
+      <div class="det-extra" style="grid-template-columns:1fr"><p class="det-obs${general ? "" : " vacia"}">${general ? esc(general) : "Sin observaciones generales"}</p></div></section>`;
+    $("detCuerpo").querySelectorAll("[data-foto]").forEach(cargarFoto);
+  }
+
+  // Primero intenta la miniatura pública de Drive; si no carga, la pide al servidor (Apps Script)
+  const cacheFotos = {};
+  function cargarFoto(btn) {
+    const id = btn.dataset.foto;
+    const poner = (src, nodo) => {
+      const im = nodo || new Image();
+      im.alt = "Evidencia fotográfica";
+      if (!nodo) im.src = src;
+      btn.replaceChildren(im); btn.dataset.src = src;
+    };
+    if (cacheFotos[id]) return poner(cacheFotos[id]);
+    const img = new Image();
+    img.onload = () => { cacheFotos[id] = img.src; poner(img.src, img); };
+    img.onerror = async () => {
+      try {
+        if (!CFG.API_URL) throw new Error("sin servidor");
+        const r = await fetch(CFG.API_URL + "?action=foto&id=" + encodeURIComponent(id));
+        const j = await r.json();
+        if (!j.ok) throw new Error(j.error);
+        cacheFotos[id] = `data:${j.mime};base64,${j.data}`;
+        poner(cacheFotos[id]);
+      } catch (e) {
+        btn.innerHTML = `<span>No se pudo cargar.<br><a href="https://drive.google.com/file/d/${id}/view" target="_blank" rel="noopener">Abrir en Drive</a></span>`;
+      }
+    };
+    img.src = `https://drive.google.com/thumbnail?id=${id}&sz=w1000`;
   }
 
   function render() {
@@ -270,6 +367,23 @@
   window.addEventListener("beforeprint", () => { limiteDetalle = 100000; pintarDetalle(filtrados()); });
   $("btnExcel").addEventListener("click", exportarExcel);
   $("btnPdf").addEventListener("click", () => window.print());
+  $("tDetalle").addEventListener("click", e => { const tr = e.target.closest("tr[data-id]"); if (tr) abrirDetalle(tr.dataset.id); });
+  $("tDetalle").addEventListener("keydown", e => { const tr = e.target.closest("tr[data-id]"); if (tr && e.key === "Enter") abrirDetalle(tr.dataset.id); });
+  $("modal").addEventListener("click", e => {
+    if (e.target.closest("[data-cerrar]")) return cerrarDetalle();
+    const f = e.target.closest(".det-foto");
+    if (f && f.dataset.src) { $("lightbox").querySelector("img").src = f.dataset.src; $("lightbox").hidden = false; }
+  });
+  $("lightbox").addEventListener("click", () => $("lightbox").hidden = true);
+  $("detAnterior").addEventListener("click", () => moverDetalle(-1));
+  $("detSiguiente").addEventListener("click", () => moverDetalle(1));
+  $("detPdf").addEventListener("click", () => window.print());
+  document.addEventListener("keydown", e => {
+    if ($("modal").hidden) return;
+    if (e.key === "Escape") { if (!$("lightbox").hidden) $("lightbox").hidden = true; else cerrarDetalle(); }
+    if (e.key === "ArrowLeft") moverDetalle(-1);
+    if (e.key === "ArrowRight") moverDetalle(1);
+  });
   cargar();
   setInterval(() => { if (navigator.onLine && !document.hidden) cargar(); }, 5 * 60 * 1000);
 })();
