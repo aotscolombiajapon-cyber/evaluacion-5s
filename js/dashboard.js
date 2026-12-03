@@ -194,10 +194,10 @@
     $("verMas").hidden = todos.length <= limiteDetalle;
     $("verMas").querySelector("button").textContent = `Ver más (${todos.length - ord.length} restantes)`;
     $("tDetalle").innerHTML = `
-      <thead><tr><th>Fecha</th><th>Tienda</th><th>Área</th><th>Evaluador</th>
-        ${CFG.PILARES.map(p => `<th class="num">${CORTO_S[p.id]}</th>`).join("")}<th class="num">Global</th><th class="num">Fotos</th><th></th></tr></thead>
-      <tbody>${ord.map(r => `<tr data-id="${esc(r.ID)}" tabindex="0"><td>${r.Fecha}</td><td class="nombre">${esc(r.Tienda)}</td><td>${esc(r["Área"])}</td><td>${esc(r.Auditor)}</td>
-        ${CFG.PILARES.map(p => celda(r["% " + p.id])).join("")}${celda(r["% Global"])}<td class="num">${totalFotos(r) || "--"}</td><td class="ver no-print">Ver detalle ›</td></tr>`).join("") ||
+      <thead><tr><th class="no-print"></th><th>Fecha</th><th>Tienda</th><th>Área</th><th>Evaluador</th>
+        ${CFG.PILARES.map(p => `<th class="num">${CORTO_S[p.id]}</th>`).join("")}<th class="num">Global</th><th class="num">Fotos</th></tr></thead>
+      <tbody>${ord.map(r => `<tr data-id="${esc(r.ID)}" tabindex="0"><td class="no-print"><button class="btn btn-ver" type="button">Ver</button></td><td>${r.Fecha}</td><td class="nombre">${esc(r.Tienda)}</td><td>${esc(r["Área"])}</td><td>${esc(r.Auditor)}</td>
+        ${CFG.PILARES.map(p => celda(r["% " + p.id])).join("")}${celda(r["% Global"])}<td class="num">${totalFotos(r) || "--"}</td></tr>`).join("") ||
         `<tr><td colspan="12" class="vacio">Sin evaluaciones registradas.</td></tr>`}</tbody>`;
   }
 

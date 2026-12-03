@@ -229,7 +229,8 @@ td.num, th.num { text-align: center; }
 /* ---------- Detalle de evaluación ---------- */
 #tDetalle tbody tr[data-id] { cursor: pointer; }
 #tDetalle tbody tr[data-id]:hover { background: #fdf1f2; }
-.ver { font-weight: 700; color: var(--rojo-marca); white-space: nowrap; }
+.btn-ver { padding: 5px 12px; font-size: 13px; color: var(--rojo-marca); border-color: #f1c3c9; }
+.btn-ver:hover { background: var(--rojo-marca); color: #fff; border-color: var(--rojo-marca); }
 body.con-modal { overflow: hidden; }
 .modal { position: fixed; inset: 0; z-index: 60; display: grid; place-items: start center; overflow-y: auto; padding: 28px 14px; }
 .modal[hidden] { display: none; }
